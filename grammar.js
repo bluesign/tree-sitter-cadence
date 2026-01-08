@@ -64,13 +64,18 @@ module.exports = grammar({
 
   externals: $ => [
     $.view_modifier,
+    $.argument_label,
+    $.optional_marker,      // Single ? for optional types (handled by scanner to avoid ?? conflict)
+    $.nil_coalescing_op,    // ?? operator (handled by scanner)
+    $.force_unwrap,         // ! for force unwrap (must be immediate, no whitespace - handled by scanner)
   ],
 
   word: $ => $.identifier,
 
   rules: {
     // ==================== PROGRAM ====================
-    source_file: $ => repeat($.declaration),
+    // Semicolons are handled generically - they can appear between any declarations/statements
+    source_file: $ => repeat(choice($.declaration, ';')),
 
     // ==================== DECLARATIONS ====================
     declaration: $ => choice(
@@ -103,16 +108,22 @@ module.exports = grammar({
       'import',
       choice(
         // import all from location
-        seq($.string_literal),
+        seq($.string_expression),
         // import specific from location
         seq(
           optional(seq(
-            commaSep1($.identifier),
+            commaSep1($.import_specifier),
             'from',
           )),
-          choice($.string_literal, $.identifier, $.hex_literal),
+          choice($.string_expression, $.identifier, $.hex_literal),
         ),
       ),
+    ),
+
+    // import specifier: identifier or identifier as alias
+    import_specifier: $ => seq(
+      $.identifier,
+      optional(seq('as', $.identifier)),
     ),
 
     variable_declaration: $ => prec.right(seq(
@@ -133,10 +144,11 @@ module.exports = grammar({
     )),
 
     function_declaration: $ => prec.right(seq(
-      optional($.access_modifier),
-      optional($.static_modifier),
-      optional($.native_modifier),
-      optional($.view_modifier),
+      // view can come before or after access modifier
+      choice(
+        seq(optional($.access_modifier), optional($.static_modifier), optional($.native_modifier), optional($.view_modifier)),
+        seq($.view_modifier, optional($.access_modifier)),
+      ),
       'fun',
       $.identifier,
       optional($.type_parameters),
@@ -158,13 +170,21 @@ module.exports = grammar({
       '{',
       repeat(choice(
         $.declaration,
-        $.enum_case,
+        $.enum_case_declaration,
         $.special_function_declaration,
+        $.require_entitlement_declaration,
+        ';',  // semicolons can appear between any members
       )),
       '}',
     ),
 
-    enum_case: $ => seq(
+    require_entitlement_declaration: $ => seq(
+      'require',
+      'entitlement',
+      $.nominal_type,
+    ),
+
+    enum_case_declaration: $ => seq(
       optional($.access_modifier),
       'case',
       $.identifier,
@@ -185,8 +205,18 @@ module.exports = grammar({
       repeat(choice(
         $.declaration,
         $.special_function_declaration,
+        $.interface_field_declaration,  // field declarations without let/var
+        ';',  // semicolons can appear between any members
       )),
       '}',
+    ),
+
+    // Interface field declaration: access(all) fieldName: Type
+    // Different from variable_declaration which requires let/var
+    interface_field_declaration: $ => seq(
+      optional($.access_modifier),
+      $.identifier,
+      $.type_annotation,
     ),
 
     entitlement_declaration: $ => seq(
@@ -201,13 +231,21 @@ module.exports = grammar({
       'mapping',
       $.identifier,
       '{',
-      repeat($.entitlement_mapping_element),
+      repeat(choice(
+        $.entitlement_mapping_element,
+        $.entitlement_mapping_include,
+      )),
       '}',
     ),
 
     entitlement_mapping_element: $ => seq(
       $.nominal_type,
       '->',
+      $.nominal_type,
+    ),
+
+    entitlement_mapping_include: $ => seq(
+      'include',
       $.nominal_type,
     ),
 
@@ -225,7 +263,7 @@ module.exports = grammar({
       'transaction',
       optional($.parameter_list),
       '{',
-      repeat($.variable_declaration),
+      repeat(choice($.variable_declaration, ';')),
       optional($.prepare_block),
       optional($.pre_conditions),
       optional($.execute_block),
@@ -331,8 +369,8 @@ module.exports = grammar({
     type: $ => choice(
       $.nominal_type,
       $.optional_type,
-      $.array_type,
-      $.fixed_array_type,
+      $.variable_sized_type,
+      $.constant_sized_type,
       $.dictionary_type,
       $.function_type,
       $.reference_type,
@@ -350,18 +388,22 @@ module.exports = grammar({
     )),
 
     // prec.right with high precedence to greedily consume ? after a type
+    // Uses external scanner's optional_marker to properly handle ?? vs ?
+    // The scanner emits single ? when in type context, avoiding conflict with ?? nil-coalescing
+    // This also distinguishes optional types (Bool?) from ternary expressions (Bool ? x : y)
     optional_type: $ => prec.right(PREC.POSTFIX + 1, seq(
       $.type,
-      '?',
+      $.optional_marker,
     )),
 
-    array_type: $ => seq(
+    variable_sized_type: $ => seq(
+      optional('@'),  // resource annotation
       '[',
       $.type,
       ']',
     ),
 
-    fixed_array_type: $ => seq(
+    constant_sized_type: $ => seq(
       '[',
       $.type,
       ';',
@@ -460,7 +502,7 @@ module.exports = grammar({
 
     block: $ => seq(
       '{',
-      repeat($._declaration_or_statement),
+      repeat(choice($._declaration_or_statement, ';')),
       '}',
     ),
 
@@ -468,7 +510,7 @@ module.exports = grammar({
       '{',
       optional($.pre_conditions),
       optional($.post_conditions),
-      repeat($._declaration_or_statement),
+      repeat(choice($._declaration_or_statement, ';')),
       '}',
     ),
 
@@ -486,10 +528,10 @@ module.exports = grammar({
       '}',
     ),
 
-    condition: $ => seq(
+    condition: $ => prec.right(seq(
       $.expression,
-      optional(seq(':', $.string_literal)),
-    ),
+      optional(seq(':', $.expression)),
+    )),
 
     return_statement: $ => prec.right(seq(
       'return',
@@ -504,7 +546,7 @@ module.exports = grammar({
       'if',
       choice(
         $.expression,
-        seq(choice('let', 'var'), $.identifier, '=', $.expression),
+        seq(choice('let', 'var'), $.identifier, optional($.type_annotation), choice('=', '<-'), $.expression),
       ),
       $.block,
       optional(seq(
@@ -526,13 +568,13 @@ module.exports = grammar({
       'case',
       $.expression,
       ':',
-      repeat($._declaration_or_statement),
+      repeat(choice($._declaration_or_statement, ';')),
     ),
 
     default_case: $ => seq(
       'default',
       ':',
-      repeat($._declaration_or_statement),
+      repeat(choice($._declaration_or_statement, ';')),
     ),
 
     while_statement: $ => seq(
@@ -581,7 +623,7 @@ module.exports = grammar({
       $.conditional_expression,
       $.binary_expression,
       $.unary_expression,
-      $.cast_expression,
+      $.casting_expression,
       $.create_expression,
       $.destroy_expression,
       $.reference_expression,
@@ -632,7 +674,7 @@ module.exports = grammar({
       prec.left(PREC.BITWISE_OR, seq($.expression, '|', $.expression)),
       prec.left(PREC.BITWISE_XOR, seq($.expression, '^', $.expression)),
       prec.left(PREC.BITWISE_AND, seq($.expression, '&', $.expression)),
-      prec.right(PREC.NIL_COALESCING, seq($.expression, '??', $.expression)),
+      prec.right(PREC.NIL_COALESCING, seq($.expression, $.nil_coalescing_op, $.expression)),
       prec.left(PREC.SHIFT, seq($.expression, choice('<<', '>>'), $.expression)),
       prec.left(PREC.ADDITIVE, seq($.expression, choice('+', '-'), $.expression)),
       prec.left(PREC.MULTIPLICATIVE, seq($.expression, choice('*', '/', '%'), $.expression)),
@@ -640,13 +682,13 @@ module.exports = grammar({
 
     // Unary expressions
     unary_expression: $ => prec.right(PREC.UNARY, seq(
-      choice('!', '-'),
+      choice('!', '-', '*'),  // * is dereference operator
       $.expression,
     )),
 
-    // Cast expressions - use high precedence to ensure type is fully consumed
+    // Casting expressions - use high precedence to ensure type is fully consumed
     // POSTFIX + 1 ensures cast binds tighter than member access
-    cast_expression: $ => prec.right(PREC.POSTFIX + 1, seq(
+    casting_expression: $ => prec.right(PREC.POSTFIX + 1, seq(
       $.expression,
       choice('as', 'as?', 'as!'),
       $.type,
@@ -671,10 +713,11 @@ module.exports = grammar({
       optional(seq('as', $.type)),
     )),
 
-    // Force unwrap
+    // Force unwrap - uses external scanner to require ! immediately after expression (no whitespace)
+    // This prevents "expr\n!other" from being parsed as force unwrap on expr
     force_expression: $ => prec.left(PREC.POSTFIX, seq(
       $.expression,
-      '!',
+      $.force_unwrap,
     )),
 
     // Attach expression
@@ -708,17 +751,17 @@ module.exports = grammar({
     )),
 
     // Function invocation
-    invocation_expression: $ => prec.left(PREC.POSTFIX, seq(
+    invocation_expression: $ => prec.dynamic(10, prec.left(PREC.POSTFIX, seq(
       $.expression,
       optional($.type_arguments),
       $.argument_list,
-    )),
+    ))),
 
-    type_arguments: $ => seq(
+    type_arguments: $ => prec(PREC.POSTFIX + 1, seq(
       '<',
-      commaSep1($.type),
+      optional(commaSep1($.type)),  // allow empty type arguments like foo<>()
       '>',
-    ),
+    )),
 
     argument_list: $ => seq(
       '(',
@@ -727,7 +770,7 @@ module.exports = grammar({
     ),
 
     argument: $ => seq(
-      optional(seq($.identifier, ':')),
+      optional(seq(choice($.argument_label, $.identifier), ':')),
       $.expression,
     ),
 
@@ -760,22 +803,22 @@ module.exports = grammar({
       $.identifier,
     ),
 
-    // ==================== LITERALS ====================
+    // ==================== LITERALS/EXPRESSIONS ====================
     literal: $ => choice(
-      $.nil_literal,
-      $.boolean_literal,
-      $.integer_literal,
-      $.fixed_point_literal,
-      $.string_literal,
-      $.array_literal,
-      $.dictionary_literal,
+      $.nil_expression,
+      $.bool_expression,
+      $.integer_expression,
+      $.fixed_point_expression,
+      $.string_expression,
+      $.array_expression,
+      $.dictionary_expression,
     ),
 
-    nil_literal: $ => 'nil',
+    nil_expression: $ => 'nil',
 
-    boolean_literal: $ => choice('true', 'false'),
+    bool_expression: $ => choice('true', 'false'),
 
-    integer_literal: $ => choice(
+    integer_expression: $ => choice(
       $.decimal_literal,
       $.binary_literal,
       $.octal_literal,
@@ -787,9 +830,9 @@ module.exports = grammar({
     octal_literal: $ => /0o[0-7][0-7_]*/,
     hex_literal: $ => /0x[0-9a-fA-F][0-9a-fA-F_]*/,
 
-    fixed_point_literal: $ => /[0-9][0-9_]*\.[0-9][0-9_]*/,
+    fixed_point_expression: $ => /[0-9][0-9_]*\.[0-9][0-9_]*/,
 
-    string_literal: $ => seq(
+    string_expression: $ => seq(
       '"',
       repeat(choice(
         $.string_content,
@@ -816,14 +859,14 @@ module.exports = grammar({
       ')',
     ),
 
-    array_literal: $ => seq(
+    array_expression: $ => seq(
       '[',
       optional(commaSep1($.expression)),
       optional(','),
       ']',
     ),
 
-    dictionary_literal: $ => seq(
+    dictionary_expression: $ => seq(
       '{',
       optional(commaSep1($.dictionary_entry)),
       optional(','),

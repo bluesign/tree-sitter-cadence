@@ -62,7 +62,7 @@
         "named": true
       },
       {
-        "type": "cast_expression",
+        "type": "casting_expression",
         "named": true
       },
       {
@@ -148,31 +148,31 @@
     "named": true,
     "subtypes": [
       {
-        "type": "array_literal",
+        "type": "array_expression",
         "named": true
       },
       {
-        "type": "boolean_literal",
+        "type": "bool_expression",
         "named": true
       },
       {
-        "type": "dictionary_literal",
+        "type": "dictionary_expression",
         "named": true
       },
       {
-        "type": "fixed_point_literal",
+        "type": "fixed_point_expression",
         "named": true
       },
       {
-        "type": "integer_literal",
+        "type": "integer_expression",
         "named": true
       },
       {
-        "type": "nil_literal",
+        "type": "nil_expression",
         "named": true
       },
       {
-        "type": "string_literal",
+        "type": "string_expression",
         "named": true
       }
     ]
@@ -240,15 +240,11 @@
     "named": true,
     "subtypes": [
       {
-        "type": "array_type",
+        "type": "constant_sized_type",
         "named": true
       },
       {
         "type": "dictionary_type",
-        "named": true
-      },
-      {
-        "type": "fixed_array_type",
         "named": true
       },
       {
@@ -277,6 +273,10 @@
       },
       {
         "type": "reference_type",
+        "named": true
+      },
+      {
+        "type": "variable_sized_type",
         "named": true
       }
     ]
@@ -324,6 +324,10 @@
       "required": true,
       "types": [
         {
+          "type": "argument_label",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         }
@@ -346,7 +350,7 @@
     }
   },
   {
-    "type": "array_literal",
+    "type": "array_expression",
     "named": true,
     "fields": {},
     "children": {
@@ -355,21 +359,6 @@
       "types": [
         {
           "type": "expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "array_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "type",
           "named": true
         }
       ]
@@ -462,6 +451,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "nil_coalescing_op",
+          "named": true
         }
       ]
     }
@@ -486,12 +479,12 @@
     }
   },
   {
-    "type": "boolean_literal",
+    "type": "bool_expression",
     "named": true,
     "fields": {}
   },
   {
-    "type": "cast_expression",
+    "type": "casting_expression",
     "named": true,
     "fields": {},
     "children": {
@@ -542,7 +535,11 @@
           "named": true
         },
         {
-          "type": "enum_case",
+          "type": "enum_case_declaration",
+          "named": true
+        },
+        {
+          "type": "require_entitlement_declaration",
           "named": true
         },
         {
@@ -617,10 +614,6 @@
         {
           "type": "expression",
           "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
         }
       ]
     }
@@ -650,6 +643,25 @@
       "types": [
         {
           "type": "nominal_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "constant_sized_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         }
       ]
@@ -739,7 +751,7 @@
     }
   },
   {
-    "type": "dictionary_literal",
+    "type": "dictionary_expression",
     "named": true,
     "fields": {},
     "children": {
@@ -834,6 +846,10 @@
           "named": true
         },
         {
+          "type": "entitlement_mapping_include",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         }
@@ -846,6 +862,21 @@
     "fields": {},
     "children": {
       "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "nominal_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "entitlement_mapping_include",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
       "required": true,
       "types": [
         {
@@ -871,7 +902,7 @@
     }
   },
   {
-    "type": "enum_case",
+    "type": "enum_case_declaration",
     "named": true,
     "fields": {},
     "children": {
@@ -943,25 +974,6 @@
     }
   },
   {
-    "type": "fixed_array_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "expression",
-          "named": true
-        },
-        {
-          "type": "type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "for_statement",
     "named": true,
     "fields": {},
@@ -985,11 +997,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "force_unwrap",
           "named": true
         }
       ]
@@ -1180,6 +1196,10 @@
         {
           "type": "if_statement",
           "named": true
+        },
+        {
+          "type": "type_annotation",
+          "named": true
         }
       ]
     }
@@ -1201,7 +1221,26 @@
           "named": true
         },
         {
-          "type": "string_literal",
+          "type": "import_specifier",
+          "named": true
+        },
+        {
+          "type": "string_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_specifier",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
           "named": true
         }
       ]
@@ -1265,7 +1304,7 @@
     }
   },
   {
-    "type": "integer_literal",
+    "type": "integer_expression",
     "named": true,
     "fields": {},
     "children": {
@@ -1301,6 +1340,10 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "interface_field_declaration",
           "named": true
         },
         {
@@ -1355,6 +1398,29 @@
         },
         {
           "type": "type_parameters",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "interface_field_declaration",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "access_modifier",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "type_annotation",
           "named": true
         }
       ]
@@ -1463,9 +1529,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "optional_marker",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
@@ -1674,6 +1744,21 @@
     }
   },
   {
+    "type": "require_entitlement_declaration",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "nominal_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "return_statement",
     "named": true,
     "fields": {},
@@ -1729,22 +1814,7 @@
     }
   },
   {
-    "type": "string_interpolation",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "string_literal",
+    "type": "string_expression",
     "named": true,
     "fields": {},
     "children": {
@@ -1761,6 +1831,21 @@
         },
         {
           "type": "string_interpolation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "string_interpolation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
           "named": true
         }
       ]
@@ -1883,7 +1968,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "type",
@@ -1982,6 +2067,21 @@
         },
         {
           "type": "type_annotation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "variable_sized_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "type",
           "named": true
         }
       ]
@@ -2131,10 +2231,6 @@
     "named": false
   },
   {
-    "type": "??",
-    "named": false
-  },
-  {
     "type": "@",
     "named": false
   },
@@ -2165,6 +2261,10 @@
   {
     "type": "all",
     "named": false
+  },
+  {
+    "type": "argument_label",
+    "named": true
   },
   {
     "type": "as",
@@ -2263,12 +2363,16 @@
     "named": false
   },
   {
-    "type": "fixed_point_literal",
+    "type": "fixed_point_expression",
     "named": true
   },
   {
     "type": "for",
     "named": false
+  },
+  {
+    "type": "force_unwrap",
+    "named": true
   },
   {
     "type": "from",
@@ -2299,6 +2403,10 @@
     "named": false
   },
   {
+    "type": "include",
+    "named": false
+  },
+  {
     "type": "init",
     "named": false
   },
@@ -2323,11 +2431,19 @@
     "named": true
   },
   {
-    "type": "nil_literal",
+    "type": "nil_coalescing_op",
+    "named": true
+  },
+  {
+    "type": "nil_expression",
     "named": true
   },
   {
     "type": "octal_literal",
+    "named": true
+  },
+  {
+    "type": "optional_marker",
     "named": true
   },
   {
@@ -2352,6 +2468,10 @@
   },
   {
     "type": "remove",
+    "named": false
+  },
+  {
+    "type": "require",
     "named": false
   },
   {

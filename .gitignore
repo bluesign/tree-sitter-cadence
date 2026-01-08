@@ -27,3 +27,11 @@ Cargo.lock
 *.so
 result
 result-*
+
+# Test files
+mainnet-contracts/
+test/cadence-samples/
+check_parsing.sh
+flow.json
+bugs.txt
+TODO.md

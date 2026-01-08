@@ -44,19 +44,19 @@
 (entitlement_mapping_declaration
   (identifier) @type)
 (event_declaration (identifier) @type)
-(enum_case
+(enum_case_declaration
   (identifier) @constant)
 
 ; Variable declarations - the declared name
 (variable_declaration
   (identifier) @variable)
 
-; Literals
-(nil_literal) @constant.builtin
-(boolean_literal) @boolean
-(integer_literal) @number
-(fixed_point_literal) @number.float
-(string_literal) @string
+; Literal expressions
+(nil_expression) @constant.builtin
+(bool_expression) @boolean
+(integer_expression) @number
+(fixed_point_expression) @number.float
+(string_expression) @string
 (string_content) @string
 (escape_sequence) @string.escape
 (string_interpolation) @punctuation.special
@@ -145,9 +145,9 @@
 (remove_statement "remove" @keyword.operator)
 (remove_statement "from" @keyword.operator)
 
-(cast_expression "as" @keyword.operator)
-(cast_expression "as?" @keyword.operator)
-(cast_expression "as!" @keyword.operator)
+(casting_expression "as" @keyword.operator)
+(casting_expression "as?" @keyword.operator)
+(casting_expression "as!" @keyword.operator)
 
 ; Operators
 [
@@ -170,13 +170,17 @@
   "^"
   "<<"
   ">>"
-  "??"
   "<-"
   "<-!"
   "<->"
   "->"
   "="
 ] @operator
+
+; External scanner tokens (operators)
+(nil_coalescing_op) @operator
+(force_unwrap) @operator
+(optional_marker) @operator
 
 ; Punctuation
 [
@@ -193,7 +197,6 @@
   ","
   ":"
   ";"
-  "?"
   "?."
   "@"
   "#"
