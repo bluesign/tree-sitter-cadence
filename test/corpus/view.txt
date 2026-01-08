@@ -1,0 +1,37 @@
+================================================================================
+view modifier
+================================================================================
+
+view fun test() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (view_modifier)
+    (identifier)
+    (parameter_list)
+    (function_block)))
+
+================================================================================
+view as variable
+================================================================================
+
+fun test() {
+  let view = 1
+  view
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (integer_literal
+          (decimal_literal)))
+      (expression_statement
+        (identifier)))))

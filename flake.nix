@@ -35,13 +35,20 @@
               if [ ! -f src/parser.c ]; then
                 tree-sitter generate
               fi
-              # Build shared library for nvim-treesitter
-              $CC -shared -fPIC -I./src -o cadence.so src/parser.c
+              # Build shared library for nvim-treesitter (include scanner for soft keywords)
+              if [ -f src/scanner.c ]; then
+                $CC -shared -fPIC -I./src -o cadence.so src/parser.c src/scanner.c
+              else
+                $CC -shared -fPIC -I./src -o cadence.so src/parser.c
+              fi
             '';
 
             installPhase = ''
               mkdir -p $out/{parser,queries,lib}
               cp src/parser.c $out/parser/
+              if [ -f src/scanner.c ]; then
+                cp src/scanner.c $out/parser/
+              fi
               if [ -d src/tree_sitter ]; then
                 cp -r src/tree_sitter $out/parser/
               fi
@@ -90,7 +97,7 @@
                 parser_config.cadence = {
                   install_info = {
                     url = "${tree-sitter-cadence}",
-                    files = { "parser/parser.c" },
+                    files = { "parser/parser.c", "parser/scanner.c" },
                     generate_requires_npm = false,
                     requires_generate_from_grammar = false,
                   },
@@ -134,11 +141,17 @@
             if [ ! -f src/parser.c ]; then
               tree-sitter generate
             fi
-            $CC -shared -fPIC -I./src -o cadence.so src/parser.c
+            # Build shared library (include scanner for soft keywords like 'view')
+            if [ -f src/scanner.c ]; then
+              $CC -shared -fPIC -I./src -o cadence.so src/parser.c src/scanner.c
+            else
+              $CC -shared -fPIC -I./src -o cadence.so src/parser.c
+            fi
           '';
           installPhase = ''
             mkdir -p $out/{parser,queries,lib}
             cp src/parser.c $out/parser/
+            cp src/scanner.c $out/parser/ 2>/dev/null || true
             cp -r src/tree_sitter $out/parser/ 2>/dev/null || true
             cp queries/*.scm $out/queries/
             cp grammar.js $out/
@@ -161,7 +174,7 @@
                 parsers.get_parser_configs().cadence = {
                   install_info = {
                     url = vim.env.TREE_SITTER_CADENCE_PATH or "",
-                    files = { "parser/parser.c" },
+                    files = { "parser/parser.c", "parser/scanner.c" },
                   },
                   filetype = "cadence",
                 }

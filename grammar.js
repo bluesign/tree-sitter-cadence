@@ -62,6 +62,10 @@ module.exports = grammar({
     [$.parameter, $.function_type_parameter],
   ],
 
+  externals: $ => [
+    $.view_modifier,
+  ],
+
   word: $ => $.identifier,
 
   rules: {
@@ -161,6 +165,7 @@ module.exports = grammar({
     ),
 
     enum_case: $ => seq(
+      optional($.access_modifier),
       'case',
       $.identifier,
     ),
@@ -246,6 +251,7 @@ module.exports = grammar({
 
     init_declaration: $ => prec.right(seq(
       optional($.access_modifier),
+      optional($.view_modifier),
       'init',
       $.parameter_list,
       optional($.function_block),
@@ -281,7 +287,7 @@ module.exports = grammar({
 
     static_modifier: $ => 'static',
     native_modifier: $ => 'native',
-    view_modifier: $ => 'view',
+    // view_modifier is handled by external scanner (soft keyword)
 
     // ==================== TYPE PARAMETERS ====================
     type_parameters: $ => seq(
@@ -303,7 +309,7 @@ module.exports = grammar({
     // ==================== PARAMETERS ====================
     parameter_list: $ => seq(
       '(',
-      optional(commaSep1($.parameter)),
+      optional(seq(commaSep1($.parameter), optional(','))),  // allow trailing comma
       ')',
     ),
 
@@ -312,6 +318,7 @@ module.exports = grammar({
       $.identifier,            // name
       ':',
       $.type,
+      optional(seq('=', $.expression)),  // default value
     ),
 
     // ==================== CONFORMANCES ====================
@@ -334,13 +341,16 @@ module.exports = grammar({
       $.parenthesized_type,
     ),
 
-    nominal_type: $ => prec.left(seq(
+    // nominal_type captures qualified type names like Foo.Bar
+    // Uses prec.right to prefer continuing with .identifier in type contexts
+    nominal_type: $ => prec.right(seq(
       optional('@'),  // resource annotation
       $.identifier,
       repeat(seq('.', $.identifier)),
     )),
 
-    optional_type: $ => prec.left(seq(
+    // prec.right with high precedence to greedily consume ? after a type
+    optional_type: $ => prec.right(PREC.POSTFIX + 1, seq(
       $.type,
       '?',
     )),
@@ -360,6 +370,7 @@ module.exports = grammar({
     ),
 
     dictionary_type: $ => seq(
+      optional('@'),  // resource annotation
       '{',
       $.type,
       ':',
@@ -401,6 +412,7 @@ module.exports = grammar({
     ),
 
     intersection_type: $ => seq(
+      optional('@'),  // resource annotation
       '{',
       commaSep1($.nominal_type),
       '}',
@@ -532,6 +544,7 @@ module.exports = grammar({
     for_statement: $ => seq(
       'for',
       $.identifier,
+      optional(seq(',', $.identifier)),  // optional index: for i, value in ...
       'in',
       $.expression,
       $.block,
@@ -631,8 +644,9 @@ module.exports = grammar({
       $.expression,
     )),
 
-    // Cast expressions
-    cast_expression: $ => prec.left(PREC.CAST, seq(
+    // Cast expressions - use high precedence to ensure type is fully consumed
+    // POSTFIX + 1 ensures cast binds tighter than member access
+    cast_expression: $ => prec.right(PREC.POSTFIX + 1, seq(
       $.expression,
       choice('as', 'as?', 'as!'),
       $.type,
@@ -708,7 +722,7 @@ module.exports = grammar({
 
     argument_list: $ => seq(
       '(',
-      optional(commaSep1($.argument)),
+      optional(seq(commaSep1($.argument), optional(','))),  // allow trailing comma
       ')',
     ),
 
