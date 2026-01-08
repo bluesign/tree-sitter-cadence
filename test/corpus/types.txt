@@ -1,0 +1,231 @@
+================================================================================
+Simple nominal type
+================================================================================
+
+let x: Int = 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (nominal_type
+          (identifier))))
+    (expression
+      (literal
+        (integer_literal
+          (decimal_literal))))))
+
+================================================================================
+Optional type
+================================================================================
+
+let x: Int? = nil
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (optional_type
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (literal
+        (nil_literal)))))
+
+================================================================================
+Array type
+================================================================================
+
+let arr: [Int] = []
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (array_type
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (literal
+        (array_literal)))))
+
+================================================================================
+Dictionary type
+================================================================================
+
+let dict: {String: Int} = {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (dictionary_type
+          (type
+            (nominal_type
+              (identifier)))
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (literal
+        (dictionary_literal)))))
+
+================================================================================
+Resource type annotation
+================================================================================
+
+let vault: @Vault = create Vault()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (nominal_type
+          (identifier))))
+    (expression
+      (create_expression
+        (expression
+          (invocation_expression
+            (expression
+              (identifier))
+            (argument_list)))))))
+
+================================================================================
+Reference type
+================================================================================
+
+let ref: &Int = &value
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (reference_type
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (reference_expression
+        (expression
+          (identifier))))))
+
+================================================================================
+Authorized reference type
+================================================================================
+
+let ref: auth(Withdraw) &Vault = authRef
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (reference_type
+          (authorization
+            (entitlement_set
+              (nominal_type
+                (identifier))))
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (identifier))))
+
+================================================================================
+Function type
+================================================================================
+
+let f: fun(Int, String): Bool = someFunc
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (function_type
+          (function_type_parameter
+            (type
+              (nominal_type
+                (identifier))))
+          (function_type_parameter
+            (type
+              (nominal_type
+                (identifier))))
+          (type
+            (nominal_type
+              (identifier))))))
+    (expression
+      (identifier))))
+
+================================================================================
+Generic type instantiation
+================================================================================
+
+let cap: Capability<&Vault> = getCap()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (instantiation_type
+          (nominal_type
+            (identifier))
+          (type
+            (reference_type
+              (type
+                (nominal_type
+                  (identifier))))))))
+    (expression
+      (invocation_expression
+        (expression
+          (identifier))
+        (argument_list)))))
+
+================================================================================
+Intersection type
+================================================================================
+
+let provider: {Provider} = getProvider()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (intersection_type
+          (nominal_type
+            (identifier)))))
+    (expression
+      (invocation_expression
+        (expression
+          (identifier))
+        (argument_list)))))

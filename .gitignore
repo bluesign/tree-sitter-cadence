@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+build/
+*.wasm
+prebuilds/
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated parser files (optional - you may want to commit these)
+# src/parser.c
+# src/tree_sitter/
+
+# Rust build
+target/
+Cargo.lock

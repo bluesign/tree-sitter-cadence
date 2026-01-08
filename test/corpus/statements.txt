@@ -1,0 +1,389 @@
+================================================================================
+If statement
+================================================================================
+
+fun test() {
+    if condition {
+        doSomething()
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (if_statement
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))))))
+
+================================================================================
+If-else statement
+================================================================================
+
+fun test() {
+    if condition {
+        doA()
+    } else {
+        doB()
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (if_statement
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))))))
+
+================================================================================
+If-else-if chain
+================================================================================
+
+fun test() {
+    if a {
+        doA()
+    } else if b {
+        doB()
+    } else {
+        doC()
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (if_statement
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))
+        (if_statement
+          (expression
+            (identifier))
+          (block
+            (expression_statement
+              (expression
+                (invocation_expression
+                  (expression
+                    (identifier))
+                  (argument_list)))))
+          (block
+            (expression_statement
+              (expression
+                (invocation_expression
+                  (expression
+                    (identifier))
+                  (argument_list))))))))))
+
+================================================================================
+If-let binding
+================================================================================
+
+fun test() {
+    if let value = optional {
+        use(value)
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (if_statement
+        (identifier)
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list
+                  (argument
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+While loop
+================================================================================
+
+fun test() {
+    while condition {
+        doSomething()
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (while_statement
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))))))
+
+================================================================================
+For-in loop
+================================================================================
+
+fun test() {
+    for item in array {
+        process(item)
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (for_statement
+        (identifier)
+        (expression
+          (identifier))
+        (block
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list
+                  (argument
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+Switch statement
+================================================================================
+
+fun test() {
+    switch value {
+    case 1:
+        doOne()
+    case 2:
+        doTwo()
+    default:
+        doDefault()
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (switch_statement
+        (expression
+          (identifier))
+        (switch_case
+          (expression
+            (literal
+              (integer_literal
+                (decimal_literal))))
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))
+        (switch_case
+          (expression
+            (literal
+              (integer_literal
+                (decimal_literal))))
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))
+        (default_case
+          (expression_statement
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list)))))))))
+
+================================================================================
+Break and continue
+================================================================================
+
+fun test() {
+    while true {
+        if shouldBreak {
+            break
+        }
+        if shouldContinue {
+            continue
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (while_statement
+        (expression
+          (literal
+            (boolean_literal)))
+        (block
+          (if_statement
+            (expression
+              (identifier))
+            (block
+              (break_statement)))
+          (if_statement
+            (expression
+              (identifier))
+            (block
+              (continue_statement))))))))
+
+================================================================================
+Assignment statement
+================================================================================
+
+fun test() {
+    x = 42
+    obj.field = "value"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (assignment_statement
+        (expression
+          (identifier))
+        (expression
+          (literal
+            (integer_literal
+              (decimal_literal)))))
+      (assignment_statement
+        (expression
+          (member_expression
+            (expression
+              (identifier))
+            (identifier)))
+        (expression
+          (literal
+            (string_literal
+              (string_content))))))))
+
+================================================================================
+Swap statement
+================================================================================
+
+fun test() {
+    a <-> b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (swap_statement
+        (expression
+          (identifier))
+        (expression
+          (identifier))))))
+
+================================================================================
+Emit statement
+================================================================================
+
+access(all) event Transfer(from: Address, to: Address, amount: UFix64)
+
+fun test() {
+    emit Transfer(from: addr1, to: addr2, amount: 100.0)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (emit_statement
+        (invocation_expression
+          (expression
+            (identifier))
+          (argument_list
+            (argument
+              (identifier)
+              (expression
+                (identifier)))
+            (argument
+              (identifier)
+              (expression
+                (identifier)))
+            (argument
+              (identifier)
+              (expression
+                (literal
+                  (fixed_point_literal))))))))))

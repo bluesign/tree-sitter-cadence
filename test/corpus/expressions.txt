@@ -1,0 +1,495 @@
+================================================================================
+Arithmetic expressions
+================================================================================
+
+fun test() {
+    let a = 1 + 2 * 3
+    let b = (a - 4) / 5
+    let c = a % 2
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (literal
+                (integer_literal
+                  (decimal_literal))))
+            (expression
+              (binary_expression
+                (expression
+                  (literal
+                    (integer_literal
+                      (decimal_literal))))
+                (expression
+                  (literal
+                    (integer_literal
+                      (decimal_literal)))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (parenthesized_expression
+                (expression
+                  (binary_expression
+                    (expression
+                      (identifier))
+                    (expression
+                      (literal
+                        (integer_literal
+                          (decimal_literal))))))))
+            (expression
+              (literal
+                (integer_literal
+                  (decimal_literal)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (literal
+                (integer_literal
+                  (decimal_literal))))))))))
+
+================================================================================
+Comparison expressions
+================================================================================
+
+fun test() {
+    let eq = a == b
+    let neq = a != b
+    let lt = a < b
+    let gt = a > b
+    let lte = a <= b
+    let gte = a >= b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+Logical expressions
+================================================================================
+
+fun test() {
+    let and = a && b
+    let or = a || b
+    let not = !a
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (unary_expression
+            (expression
+              (identifier))))))))
+
+================================================================================
+Nil coalescing
+================================================================================
+
+fun test() {
+    let value = optional ?? default
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+Conditional expression
+================================================================================
+
+fun test() {
+    let result = condition ? trueValue : falseValue
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (conditional_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+Cast expressions
+================================================================================
+
+fun test() {
+    let a = value as Type
+    let b = value as? Type
+    let c = value as! Type
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (cast_expression
+            (expression
+              (identifier))
+            (type
+              (nominal_type
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (cast_expression
+            (expression
+              (identifier))
+            (type
+              (nominal_type
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (cast_expression
+            (expression
+              (identifier))
+            (type
+              (nominal_type
+                (identifier)))))))))
+
+================================================================================
+Member access
+================================================================================
+
+fun test() {
+    let a = obj.field
+    let b = obj?.optionalField
+    let c = obj!.forcedField
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (identifier))
+            (identifier))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (optional_member_expression
+            (expression
+              (identifier))
+            (identifier))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (member_expression
+            (expression
+              (force_expression
+                (expression
+                  (identifier))))
+            (identifier)))))))
+
+================================================================================
+Index access
+================================================================================
+
+fun test() {
+    let a = array[0]
+    let b = dict["key"]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (index_expression
+            (expression
+              (identifier))
+            (expression
+              (literal
+                (integer_literal
+                  (decimal_literal)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (index_expression
+            (expression
+              (identifier))
+            (expression
+              (literal
+                (string_literal
+                  (string_content))))))))))
+
+================================================================================
+Function invocation
+================================================================================
+
+fun test() {
+    let a = func()
+    let b = func(arg)
+    let c = func(label: arg)
+    let d = obj.method()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (invocation_expression
+            (expression
+              (identifier))
+            (argument_list))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (invocation_expression
+            (expression
+              (identifier))
+            (argument_list
+              (argument
+                (expression
+                  (identifier)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (invocation_expression
+            (expression
+              (identifier))
+            (argument_list
+              (argument
+                (identifier)
+                (expression
+                  (identifier)))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (invocation_expression
+            (expression
+              (member_expression
+                (expression
+                  (identifier))
+                (identifier)))
+            (argument_list)))))))
+
+================================================================================
+Resource operations
+================================================================================
+
+fun test() {
+    let vault <- create Vault(balance: 100.0)
+    destroy vault
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (create_expression
+            (expression
+              (invocation_expression
+                (expression
+                  (identifier))
+                (argument_list
+                  (argument
+                    (identifier)
+                    (expression
+                      (literal
+                        (fixed_point_literal))))))))))
+      (expression_statement
+        (expression
+          (destroy_expression
+            (expression
+              (identifier))))))))
+
+================================================================================
+Array and dictionary literals
+================================================================================
+
+fun test() {
+    let arr = [1, 2, 3]
+    let dict = {"key": "value", "foo": "bar"}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (function_block
+      (variable_declaration
+        (identifier)
+        (expression
+          (literal
+            (array_literal
+              (expression
+                (literal
+                  (integer_literal
+                    (decimal_literal))))
+              (expression
+                (literal
+                  (integer_literal
+                    (decimal_literal))))
+              (expression
+                (literal
+                  (integer_literal
+                    (decimal_literal))))))))
+      (variable_declaration
+        (identifier)
+        (expression
+          (literal
+            (dictionary_literal
+              (dictionary_entry
+                (expression
+                  (literal
+                    (string_literal
+                      (string_content))))
+                (expression
+                  (literal
+                    (string_literal
+                      (string_content)))))
+              (dictionary_entry
+                (expression
+                  (literal
+                    (string_literal
+                      (string_content))))
+                (expression
+                  (literal
+                    (string_literal
+                      (string_content))))))))))))

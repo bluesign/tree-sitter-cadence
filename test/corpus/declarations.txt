@@ -1,0 +1,420 @@
+================================================================================
+Simple function declaration
+================================================================================
+
+access(all) fun main() {
+    return
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (access_modifier
+      (access_level))
+    (identifier)
+    (parameter_list)
+    (function_block
+      (return_statement))))
+
+================================================================================
+Function with parameters and return type
+================================================================================
+
+fun add(a: Int, b: Int): Int {
+    return a + b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type
+          (nominal_type
+            (identifier))))
+      (parameter
+        (identifier)
+        (type
+          (nominal_type
+            (identifier)))))
+    (type_annotation
+      (type
+        (nominal_type
+          (identifier))))
+    (function_block
+      (return_statement
+        (expression
+          (binary_expression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+Variable declarations
+================================================================================
+
+let x = 42
+var y: String = "hello"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (expression
+      (literal
+        (integer_literal
+          (decimal_literal)))))
+  (variable_declaration
+    (identifier)
+    (type_annotation
+      (type
+        (nominal_type
+          (identifier))))
+    (expression
+      (literal
+        (string_literal
+          (string_content))))))
+
+================================================================================
+Struct declaration
+================================================================================
+
+access(all) struct Point {
+    access(all) let x: Int
+    access(all) let y: Int
+
+    init(x: Int, y: Int) {
+        self.x = x
+        self.y = y
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (composite_declaration
+    (access_modifier
+      (access_level))
+    kind: "struct"
+    (identifier)
+    (composite_body
+      (variable_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier)))))
+      (variable_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier)))))
+      (special_function_declaration
+        (init_declaration
+          (parameter_list
+            (parameter
+              (identifier)
+              (type
+                (nominal_type
+                  (identifier))))
+            (parameter
+              (identifier)
+              (type
+                (nominal_type
+                  (identifier)))))
+          (function_block
+            (assignment_statement
+              (expression
+                (member_expression
+                  (expression
+                    (self_expression))
+                  (identifier)))
+              (expression
+                (identifier)))
+            (assignment_statement
+              (expression
+                (member_expression
+                  (expression
+                    (self_expression))
+                  (identifier)))
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Resource declaration
+================================================================================
+
+access(all) resource Vault {
+    access(all) var balance: UFix64
+
+    init(balance: UFix64) {
+        self.balance = balance
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (composite_declaration
+    (access_modifier
+      (access_level))
+    kind: "resource"
+    (identifier)
+    (composite_body
+      (variable_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier)))))
+      (special_function_declaration
+        (init_declaration
+          (parameter_list
+            (parameter
+              (identifier)
+              (type
+                (nominal_type
+                  (identifier)))))
+          (function_block
+            (assignment_statement
+              (expression
+                (member_expression
+                  (expression
+                    (self_expression))
+                  (identifier)))
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Contract declaration
+================================================================================
+
+access(all) contract HelloWorld {
+    access(all) let greeting: String
+
+    init() {
+        self.greeting = "Hello, World!"
+    }
+
+    access(all) fun hello(): String {
+        return self.greeting
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (composite_declaration
+    (access_modifier
+      (access_level))
+    kind: "contract"
+    (identifier)
+    (composite_body
+      (variable_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier)))))
+      (special_function_declaration
+        (init_declaration
+          (parameter_list)
+          (function_block
+            (assignment_statement
+              (expression
+                (member_expression
+                  (expression
+                    (self_expression))
+                  (identifier)))
+              (expression
+                (literal
+                  (string_literal
+                    (string_content))))))))
+      (function_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (parameter_list)
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier))))
+        (function_block
+          (return_statement
+            (expression
+              (member_expression
+                (expression
+                  (self_expression))
+                (identifier)))))))))
+
+================================================================================
+Interface declaration
+================================================================================
+
+access(all) resource interface Provider {
+    access(all) fun withdraw(amount: UFix64): @Vault
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (access_modifier
+      (access_level))
+    kind: "resource"
+    (identifier)
+    (interface_body
+      (function_declaration
+        (access_modifier
+          (access_level))
+        (identifier)
+        (parameter_list
+          (parameter
+            (identifier)
+            (type
+              (nominal_type
+                (identifier)))))
+        (type_annotation
+          (type
+            (nominal_type
+              (identifier))))))))
+
+================================================================================
+Transaction declaration
+================================================================================
+
+transaction(amount: UFix64) {
+    let sentVault: @Vault
+
+    prepare(signer: &Account) {
+        self.sentVault <- signer.storage.load<@Vault>(from: /storage/vault)!
+    }
+
+    execute {
+        destroy self.sentVault
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction_declaration
+    (parameter_list
+      (parameter
+        (identifier)
+        (type
+          (nominal_type
+            (identifier)))))
+    (variable_declaration
+      (identifier)
+      (type_annotation
+        (type
+          (nominal_type
+            (identifier)))))
+    (prepare_block
+      (parameter_list
+        (parameter
+          (identifier)
+          (type
+            (reference_type
+              (type
+                (nominal_type
+                  (identifier)))))))
+      (block
+        (assignment_statement
+          (expression
+            (member_expression
+              (expression
+                (self_expression))
+              (identifier)))
+          (expression
+            (force_expression
+              (expression
+                (invocation_expression
+                  (expression
+                    (member_expression
+                      (expression
+                        (member_expression
+                          (expression
+                            (identifier))
+                          (identifier)))
+                      (identifier)))
+                  (type_arguments
+                    (type
+                      (nominal_type
+                        (identifier))))
+                  (argument_list
+                    (argument
+                      (identifier)
+                      (expression
+                        (path_expression
+                          (identifier)
+                          (identifier))))))))))))
+    (execute_block
+      (block
+        (expression_statement
+          (expression
+            (destroy_expression
+              (expression
+                (member_expression
+                  (expression
+                    (self_expression))
+                  (identifier))))))))))
+
+================================================================================
+Import declaration
+================================================================================
+
+import FungibleToken from 0x1234
+import "NonFungibleToken"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (identifier)
+    (hex_literal))
+  (import_declaration
+    (string_literal
+      (string_content))))
+
+================================================================================
+Entitlement declaration
+================================================================================
+
+access(all) entitlement Withdraw
+access(all) entitlement mapping AccountMapping {
+    Withdraw -> Withdraw
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (entitlement_declaration
+    (access_modifier
+      (access_level))
+    (identifier))
+  (entitlement_mapping_declaration
+    (access_modifier
+      (access_level))
+    (identifier)
+    (entitlement_mapping_element
+      (nominal_type
+        (identifier))
+      (nominal_type
+        (identifier)))))
